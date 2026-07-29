@@ -1,48 +1,30 @@
-from aiogram import types, Router, F
-from keyboards.menus.check_sub_kb import get_subscribe_menu
-from keyboards.menus.channel_main_menu_kb import get_channel_main_menu
+from aiogram import F, Router
+from aiogram.types import CallbackQuery, Message
+
 from config import CHANNEL_ID
+from keyboards.inline.check_sub_kb import check_sub_inline_kb
+from keyboards.reply.channel_main_menu_kb import channel_main_menu_reply_kb
+from services.text_service import TextService
+
 
 channel_check_sub_router = Router()
 
 
-# Общая функция проверки
-async def _check_subscription(user_id: int, bot):
+async def check_subscription(user_id: int, bot) -> bool:
+    """Проверяет, подписан ли пользователь на канал."""
+
     try:
         member = await bot.get_chat_member(chat_id=CHANNEL_ID, user_id=user_id)
-        return member.status in ["member", "administrator", "creator"]
+        return member.status in {"member", "administrator", "creator"}
     except Exception:
         return False
 
 
-# Обработка обычного сообщения
-@channel_check_sub_router.message(F.text == "✅ Проверить подписку")
-async def check_subscription_message(message: types.Message):
-    is_subscribed = await _check_subscription(message.from_user.id, message.bot)
+@channel_check_sub_router.message(F.text == "Проверить подписку")
+async def check_subscription_message(message: Message, text: TextService) -> None:
+    """Проверяет подписку по кнопке меню."""
 
-    if is_subscribed:
-        await message.answer(
-            "✅ Вы подписаны! Тогда получите это сообщение, которое недоступно обычным пользователям.",
-            reply_markup=get_channel_main_menu(),
-        )
+    if await check_subscription(message.from_user.id, message.bot):
+        await message.answer(text("subscription-success"), reply_markup=channel_main_menu_reply_kb)
     else:
-        await message.answer(
-            "⚠️ Чтобы пользоваться ботом, подпишитесь на канал и повторите попытку.",
-            reply_markup=get_subscribe_menu(),
-        )
-
-
-# Обработка нажатия на «Повторить попытку»
-@channel_check_sub_router.callback_query(F.data == "check_again")
-async def check_subscription_callback(callback: types.CallbackQuery):
-    is_subscribed = await _check_subscription(
-        callback.from_user.id, callback.message.bot
-    )
-
-    if is_subscribed:
-        await callback.message.edit_text("✅ Вы подписаны! Спасибо ❤️")
-    else:
-        await callback.message.answer(
-            "⚠️ Всё ещё не вижу подписки. Убедитесь, что вы подписались и попробуйте снова.",
-            reply_markup=get_subscribe_menu(),
-        )
+        await message.answer(text("subscription-failed"), reply_markup=check_sub_inline_kb)

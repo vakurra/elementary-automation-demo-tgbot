@@ -1,32 +1,22 @@
-from handlers.start import start_router
-from handlers.kwork import kwork_router
+import importlib
+import pkgutil
 
-# business
-from handlers.business.business_main import business_router
-from handlers.business.reviews import review_router
-from handlers.business.orders import order_router
-from handlers.business.appointments import appointment_router
+from aiogram import Router
 
-# channel
-from handlers.channel.channel_main import channel_router
-from handlers.channel.channel_faq import channel_faq_router
-from handlers.channel.analyze import analyze_router
-from handlers.channel.posting import posting_router
-from handlers.channel.check_sub import channel_check_sub_router
-from handlers.channel.paid_posting import paid_post_router
 
-# Список роутеров
-routers = [
-    start_router,
-    kwork_router,
-    business_router,
-    review_router,
-    order_router,
-    appointment_router,
-    channel_router,
-    channel_faq_router,
-    analyze_router,
-    posting_router,
-    channel_check_sub_router,
-    paid_post_router,
-]
+def get_routers(package_name=__name__):
+    routers = []
+
+    package = importlib.import_module(package_name)
+
+    for module_info in pkgutil.walk_packages(
+        package.__path__,
+        package.__name__ + ".",
+    ):
+        module = importlib.import_module(module_info.name)
+
+        for obj in vars(module).values():
+            if isinstance(obj, Router):
+                routers.append(obj)
+
+    return routers

@@ -1,0 +1,10 @@
+services:
+  bot:
+    build: .
+    container_name: elementary128_bot
+    restart: always
+
+    env_file:
+      - .env
+
+    command: python main.py

@@ -1,21 +1,27 @@
-from aiogram import types, Router, F
-from aiogram.filters import Command
+from pathlib import Path
 
-from keyboards.menus.main_menu_kb import get_main_menu
+from aiogram import F, Router
+from aiogram.filters import Command
+from aiogram.types import FSInputFile, Message
+
+from keyboards.inline.to_site_kb import to_site_inline_kb
+from services.text_service import TextService
 
 
 kwork_router = Router()
 
+ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
+KWORK_IMAGE = FSInputFile(ASSETS_DIR / "elementary.png")
 
-# Ссылка на kwork
+
 @kwork_router.message(Command("kwork"))
-@kwork_router.message(F.text == "🔗 Ссылка на Kwork")
-async def kwork_command(message: types.Message):
-    first_name = message.from_user.first_name
-    kwork_link = (
-        "https://kwork.ru/script-programming/40430092/telegram-bot-elementarniy"
-    )
-    await message.answer(
-        f"<b>{first_name}, буду ждать твоего заказа по этой ссылке!</b>\n{kwork_link}",
-        reply_markup=get_main_menu(),
+@kwork_router.message(F.text == "Ссылка на Kwork")
+async def kwork_command(message: Message, text: TextService) -> None:
+    
+    name = message.from_user.first_name
+
+    await message.answer_photo(
+        photo=KWORK_IMAGE,
+        caption=text("kwork-desc", name=name),
+        reply_markup=to_site_inline_kb,
     )

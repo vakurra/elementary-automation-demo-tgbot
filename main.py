@@ -1,29 +1,45 @@
 import asyncio
 
 from aiogram import Bot, Dispatcher
-from aiogram.enums import ParseMode
 from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
+from middlewares.global_action import GlobalActionMiddleware
+from middlewares.throttling import ThrottlingMiddleware
+from middlewares.localization import LocalizationMiddleware
 
-from config import BOT_TOKEN
 from commands import set_bot_commands
-from handlers import routers
+from config import BOT_TOKEN
+from handlers import get_routers
+from services.text_service import TextService
 
-# Бот
-bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+
+text_service = TextService()
+
+bot = Bot(
+    token=BOT_TOKEN,
+    default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+)
+
 dp = Dispatcher()
+dp.message.outer_middleware(GlobalActionMiddleware())
+dp.message.outer_middleware(ThrottlingMiddleware())
+dp.message.outer_middleware(LocalizationMiddleware(text_service))
+dp.callback_query.middleware(LocalizationMiddleware(text_service))
 
-# Роутеры
-for router in routers:
+
+# Подключение роутеров команд
+for router in get_routers():
     dp.include_router(router)
 
 
 async def main():
     try:
-        await bot.delete_webhook(drop_pending_updates=True)
         await set_bot_commands(bot)
         await dp.start_polling(bot)
-    except:
-        await bot.session.close()
+
+    except Exception as e:
+        print(f"Критическая ошибка! Бот остановлен: {e}")
+
 
 
 if __name__ == "__main__":
