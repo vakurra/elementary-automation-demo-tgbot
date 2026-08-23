@@ -10,7 +10,7 @@ channel_router = Router()
 
 # Меню для владельцев каналов
 @channel_router.message(Command("channel"))
-@channel_router.message(F.text == "Для владельцев каналов")
+@channel_router.message(F.text == "Для каналов")
 async def channel_command(message: types.Message, text: TextService):
     
     await message.answer(text("channel-welcome"), reply_markup=channel_main_menu_reply_kb)

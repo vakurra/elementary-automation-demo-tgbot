@@ -12,4 +12,5 @@ RUN pip install -r requirements.txt
 
 COPY . .
 
+# CMD ["watchfiles", "python main.py"]
 CMD ["python", "main.py"]

@@ -8,6 +8,7 @@ bot_commands = [
     BotCommand(command="kwork", description="Получить ссылку на kwork"),
     BotCommand(command="business", description="Функционал, полезный бизнесу"),
     BotCommand(command="channel", description="Функционал для владельцов каналов"),
+    BotCommand(command="faq", description="Инструкция к Элементарному боту"),
 ]
 
 

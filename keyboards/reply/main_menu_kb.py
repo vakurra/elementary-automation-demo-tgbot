@@ -3,10 +3,11 @@ from constants import emoji
 
 main_menu_reply_kb = get_reply_keyboard(
     buttons={
-        "Для бизнеса": (None, emoji.BUSINESS),
-        "Для владельцев каналов": (None, emoji.CHANNEL),
+        "Для бизнеса": ("success", emoji.BUSINESS),
+        "FAQ": (None, emoji.FAQ),
+        "Для каналов": ("success", emoji.CHANNEL),
         "Ссылка на Kwork": ("primary", emoji.LINK),
     },
     placeholder="Выберите кнопку",
-    sizes=(2, 1),
+    sizes=(3, 1),
 )

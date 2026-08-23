@@ -25,7 +25,7 @@ PAYMENT_TOKEN="your_payment_token"
 
 ## Запуск
 ```bash
-docker compose up --build
+docker compose up -f docker-compose.prod.yml --build
 ```
 
 ## Используемые технологии
